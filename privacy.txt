@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سياسة الخصوصية | روضتنا</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F2F8F6,#06202B);--card:light-dark(#fff,#0D3140);--ink:light-dark(#0B2A3A,#EAF6F2);--mute:light-dark(#3F5A66,#A9C7C3);--teal:light-dark(#0E7C86,#4FC3C9);--line:light-dark(#D6E9E3,#1C4A58)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.75 "Thmanyah Sans","IBM Plex Sans Arabic",system-ui,sans-serif}
+header{background:#0E7C86;color:#fff;padding:16px max(5vw,16px)}
+header a{color:#CDEFE3;font-weight:700;text-decoration:none}
+main{max-width:760px;margin:0 auto;padding:16px max(5vw,16px) 60px}
+section{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:6px 22px 18px;margin-top:18px}
+h1{font-size:28px;line-height:1.2;margin:18px 0 0}
+h2{font-size:19px;margin:22px 0 6px;color:var(--teal)}
+p,li{margin:6px 0}
+.mute{color:var(--mute);font-size:15px}
+.fill{background:#E9C46A;color:#0B2A3A;border-radius:6px;padding:0 6px}
+a{color:var(--teal)}
+</style>
+</head>
+<body>
+<header><a href="./">روضتنا ← الرجوع للتطبيق</a></header>
+<main>
+
+<section>
+<h1>سياسة الخصوصية لتطبيق روضتنا</h1>
+<p class="mute">آخر تحديث: 15 ديسمبر 2026 · <a href="#en" lang="en">English</a></p>
+
+<p>روضتنا دليل لحي الروضة في الدمام، وهو مشروع دراسي مستقل من إعداد نهى نواي. ليس تطبيقاً رسمياً لأمانة المنطقة الشرقية أو أي جهة حكومية.</p>
+
+<h2>ما نجمعه وكيف نستخدمه</h2>
+<ul>
+<li><b>لا حساب ولا تسجيل.</b> التطبيق لا يطلب اسمك أو بريدك أو رقم جوالك.</li>
+<li><b>محفوظاتك على جهازك فقط.</b> الأماكن المفضلة، وخطة الاستقرار، وآخر مسار، والمعلومات القصيرة اللي تقولها للمساعد عن نفسك، كلها تُحفظ في متصفحك على جهازك. زر «امسح بياناتي» في الرئيسية يحذفها كلها.</li>
+<li><b>موقعك.</b> لا نطلبه إلا إذا ضغطت «استخدم موقعي». نستخدمه لترتيب الأماكن الأقرب ولبدء المسار من مكانك. لا نحفظه على أي خادم.</li>
+<li><b>البحث في الدليل</b> يتم داخل جهازك، ولا يُرسل لأي جهة.</li>
+<li><b>المساعد الذكي، إذا كان مفعّلاً.</b> لما تكتب سؤالاً، يُرسل مع سياق قصير (موقعك التقريبي إن فعّلته، ومحفوظاتك وخطتك) إلى خادم التطبيق، والخادم يرسله إلى خدمة Claude من Anthropic لكتابة الجواب. الخادم لا يحفظ المحادثات، ويحسب عدد الرسائل لكل زائر لفترة قصيرة حتى يمنع الإغراق.</li>
+</ul>
+
+<h2>خدمات خارجية</h2>
+<ul>
+<li><b>خرائط Google:</b> أزرار الطريق والخريطة تفتح خرائط Google، وتطبّق عليك سياسة خصوصية Google.</li>
+<li><b>Anthropic:</b> تعالج أسئلة المساعد الذكي حسب سياستها، إذا كان مفعّلاً.</li>
+<li><b>الاستضافة:</b> GitHub Pages قد تسجّل عناوين IP في سجلاتها التقنية.</li>
+<li><b>الخطوط:</b> يُحمّل خط عربي من Google Fonts، وهذا يكشف عنوان IP لـ Google.</li>
+</ul>
+
+<h2>الأطفال</h2>
+<p>التطبيق موجّه للعائلات والطلاب، ولا يجمع بيانات عن أي أحد عن قصد.</p>
+
+<h2>التغييرات</h2>
+<p>ننشر أي تعديل على هذه الصفحة مع تاريخ التحديث.</p>
+
+<h2>التواصل</h2>
+<p><a href="mailto:nwaynoha@gmail.com">nwaynoha@gmail.com</a></p>
+</section>
+
+<section id="en" lang="en" dir="ltr">
+<h1>Privacy Policy for Rawdah DMM</h1>
+<p class="mute">Last updated: 15 December 2026</p>
+
+<p>Rawdah DMM is a guide to the Al-Rawdah neighbourhood in Dammam, run by Noha Nway as an independent study project. It is not an official app of the Eastern Province Municipality or any government body.</p>
+
+<h2>What we collect and how we use it</h2>
+<ul>
+<li><b>No account or sign-up.</b> The app does not ask for your name, email or phone number.</li>
+<li><b>Your saved items stay on your device.</b> Favourite places, your settling-in plan, your last route and short facts you tell the assistant about yourself are stored in your browser on your device. The "Clear my data" button on the home screen deletes all of it.</li>
+<li><b>Your location.</b> We only ask for it when you tap "Use my location". We use it to sort places by distance and to start routes from where you are. We do not store it on any server.</li>
+<li><b>Searching the directory</b> happens on your device and is not sent anywhere.</li>
+<li><b>The smart assistant, when it is turned on.</b> When you send a question, it goes with a short context (your approximate location if you turned it on, your saved places and plan) to the app's server, which sends it to Anthropic's Claude service to write the answer. The server does not store conversations, and it counts messages per visitor for a short time to prevent flooding.</li>
+</ul>
+
+<h2>Third-party services</h2>
+<ul>
+<li><b>Google Maps:</b> direction and map buttons open Google Maps, where Google's privacy policy applies.</li>
+<li><b>Anthropic:</b> processes assistant questions under its own policy, when the assistant is turned on.</li>
+<li><b>Hosting:</b> GitHub Pages may record IP addresses in technical logs.</li>
+<li><b>Fonts:</b> an Arabic font loads from Google Fonts, which shares your IP address with Google.</li>
+</ul>
+
+<h2>Children</h2>
+<p>The app is meant for families and students and does not knowingly collect data about anyone.</p>
+
+<h2>Changes</h2>
+<p>We post any change on this page with its update date.</p>
+
+<h2>Contact</h2>
+<p><a href="mailto:nwaynoha@gmail.com">nwaynoha@gmail.com</a></p>
+</section>
+
+</main>
+</body>
+</html>
