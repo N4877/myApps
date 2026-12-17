@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rawdah DMM App</title>
+<meta name="description" content="Rawdah DMM: your guide to the Al-Rawdah neighbourhood in Dammam.">
+<meta name="theme-color" content="#0E7C86">
+<link rel="manifest" href="manifest-en.webmanifest">
+<meta name="sw-url" content="sw.js">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rawdah DMM">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly Eastern-Province neighbour, warm and quick
+   IDEA: the neighbourhood's own wayfinding signs, turned into an app
+   PICTURE: a small street scene: the teal "روضتنا" gate sign over sand, road and palms
+   COLOUR and TYPE: teal #0E7C86 dominant, mint support, gold accent on navy; Thmanyah Sans
+   LAYOUT: app shell, tabs (bottom on phone), cards like street signs */
+:root{color-scheme:light dark;
+--bg:light-dark(#F2F8F6,#06202B);--card:light-dark(#FFFFFF,#0D3140);--ink:light-dark(#0B2A3A,#EAF6F2);--mute:light-dark(#3F5A66,#A9C7C3);
+--teal:light-dark(#0E7C86,#4FC3C9);--tealbg:#0E7C86;--mint:light-dark(#CDEFE3,#124452);--sand:light-dark(#E9DFC4,#2A3A33);--gold:#E9C46A;--navy:#0B2A3A;--sea:#1FA3C8;--line:light-dark(#D6E9E3,#1C4A58)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans","IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+a{color:var(--teal)}
+.top{position:sticky;top:0;z-index:5;background:var(--tealbg);color:#fff;display:flex;align-items:center;gap:12px;padding:10px max(4vw,14px)}
+.top .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff}
+.top b{font-size:24px;font-weight:900;line-height:1}
+.top small{display:block;font-size:12px;letter-spacing:2px;color:#CDEFE3;font-weight:700}
+.tabs{display:flex;gap:4px;margin-inline-start:auto}
+.tabs a{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:12px;color:#CDEFE3;text-decoration:none;font-weight:700}
+.tabs a[aria-current=page]{background:var(--navy);color:#fff}
+.tabs svg{width:22px;height:22px}
+main{max-width:1100px;margin:0 auto;padding:0 max(4vw,14px) 110px}
+.view{display:none}.view.on{display:block}
+h1,h2{line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,6vw,48px);font-weight:900}
+h2{font-size:clamp(24px,3.4vw,30px);font-weight:900;margin:34px 0 14px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;align-items:center;padding:28px 0 8px}
+.hero p.k{margin:0 0 6px;color:var(--teal);font-weight:700;font-size:20px}
+.hero p.s{color:var(--mute);font-size:18px;margin:12px 0 18px}
+.scene{width:100%;height:auto;display:block;border-radius:24px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border-radius:14px;border:0;background:var(--tealbg);color:#fff;font-weight:700;text-decoration:none;cursor:pointer}
+.btn.alt{background:var(--mint);color:var(--ink)}
+.btn.sm{min-height:44px;padding:0 12px;font-size:14px;border-radius:12px}
+.btn:focus-visible,.tabs a:focus-visible,.cat:focus-visible,.chip:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.cat{display:flex;align-items:center;gap:12px;padding:14px;border-radius:18px;background:var(--card);border:1px solid var(--line);cursor:pointer;text-align:start;min-height:64px}
+.cat .ic{width:44px;height:44px;border-radius:12px;background:var(--mint);display:grid;place-items:center;flex:none}
+.cat svg,.pl .ic svg{width:24px;height:24px;stroke:var(--teal);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cat b{display:block;font-size:16px}.cat span{font-size:13px;color:var(--mute)}
+.ask-cta{margin-top:26px;background:var(--navy);color:#fff;border-radius:24px;padding:22px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.ask-cta p{margin:0;flex:1 1 260px;font-size:18px}.ask-cta b{color:var(--gold)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:20px 0 14px}
+.search{flex:1 1 260px;min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--card);padding:0 14px;font-size:16px}
+.chip{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:700;font-size:14px}
+.chip[aria-pressed=true]{background:var(--tealbg);color:#fff;border-color:transparent}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}.chips .chip{flex:none}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.pl{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.pl header{display:flex;gap:12px;align-items:flex-start}
+.pl .ic{width:44px;height:44px;border-radius:12px;background:var(--mint);display:grid;place-items:center;flex:none}
+.pl h3{margin:0;font-size:18px;line-height:1.3}.pl .en{font-size:14px;color:var(--mute);text-align:start}
+.pl p{margin:0;font-size:14px;color:var(--mute)}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--mint);color:var(--ink)}
+.tag.road{background:var(--sand)}.tag.near{background:transparent;border:1px solid var(--line)}
+.tag.unv{background:transparent;color:var(--mute);border:1px dashed var(--line)}
+.pl .row{margin-top:auto}
+.empty{padding:30px;text-align:center;color:var(--mute);background:var(--card);border-radius:18px}
+.note{font-size:14px;color:var(--mute);margin:14px 0 0}
+/* chat */
+.chat{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:calc(100dvh - 180px);min-height:480px;margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:24px;overflow:hidden}
+.chat-h{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:14px 18px;background:var(--navy);color:#fff}
+.chat-h b{font-size:18px}.chat-h span{font-size:13px;color:#CDEFE3;display:block}
+.msgs{overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:12px}
+.m{max-width:min(620px,88%);padding:12px 16px;border-radius:18px;white-space:pre-wrap;line-height:1.7}
+.m.me{align-self:flex-start;background:var(--tealbg);color:#fff;border-end-start-radius:6px}
+.m.bot{align-self:flex-end;background:var(--mint);border-end-end-radius:6px}
+.m .refs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;white-space:normal}
+.ref{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:14px;font-weight:700;text-decoration:none;color:var(--ink)}
+.sugs{display:flex;gap:8px;overflow-x:auto;padding:10px 14px 0}.sugs .chip{flex:none}
+form.inp{display:flex;gap:8px;padding:12px 14px 14px}
+form.inp input{flex:1;min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--bg);padding:0 14px;font-size:16px}
+/* roads */
+.roads{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.sign{background:var(--navy);color:#fff;border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:6px}
+.sign b{font-size:22px;font-weight:900}.sign p{margin:0;color:#CDEFE3;font-size:15px}
+.sign .btn{align-self:flex-start;margin-top:6px;background:var(--gold);color:var(--navy)}
+.dest{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.dest b{font-size:17px}
+.streets{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.st{background:var(--card);border-inline-start:6px solid var(--teal);border-radius:12px;padding:12px 14px}
+.st b{display:block}.st span{font-size:14px;color:var(--mute)}
+.sos{margin-top:28px;border:2px solid var(--teal);border-radius:18px;padding:16px 18px}
+@media(max-width:760px){
+ .tabs{position:fixed;bottom:0;left:0;right:0;margin:0;background:var(--navy);padding:6px 6px calc(6px + env(safe-area-inset-bottom));justify-content:space-around;gap:0}
+ .tabs a{flex-direction:column;gap:2px;font-size:12px;padding:6px 4px;flex:1;min-height:52px;justify-content:center}
+ .tabs a[aria-current=page]{background:var(--tealbg)}
+ .hero{grid-template-columns:minmax(0,1fr)}
+ .hero .pic{order:-1}
+ .chat{height:calc(100dvh - 190px);border-radius:18px}
+ .m{max-width:94%}
+}
+@media(prefers-reduced-motion:no-preference){.view.on{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.lang{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #CDEFE3;color:#fff;text-decoration:none;font-weight:700;flex:none}
+.lang:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media(max-width:760px){.lang{margin-inline-start:auto}}
+.fav{min-height:44px;min-width:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;display:inline-grid;place-items:center;flex:none}
+.fav svg{width:22px;height:22px;stroke:var(--teal);fill:none;stroke-width:2}
+.fav[aria-pressed=true] svg{fill:var(--gold);stroke:#b88a1c}
+.fav:focus-visible,#locBtn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#myplan{margin-top:28px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:4px 20px 18px}
+#myplan h2{margin-top:18px}
+.todo{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.todo li{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:10px 12px;border-radius:14px;background:var(--bg)}
+.todo label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;flex:1}
+.todo input{width:22px;height:22px;accent-color:#0E7C86;flex:none;margin-top:3px}
+.todo input:checked+span{text-decoration:line-through;color:var(--mute)}
+.routecard{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;background:var(--navy);color:#fff;border-radius:14px;padding:12px 14px}
+.routecard span{flex:1 1 200px;color:#CDEFE3}
+.routecard .btn{background:var(--gold);color:var(--navy)}
+.m .card{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);white-space:normal;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.m .card.src a{font-size:14px}
+#locBtn{display:inline-flex;align-items:center;gap:6px}
+#locBtn[aria-pressed=true]{background:var(--gold);color:var(--navy)}
+</style>
+</head>
+<body>
+<header class="top">
+ <a class="brand" href="#home" aria-label="Rawdah DMM, home">
+  <svg width="58" height="27" viewBox="0 0 150 70" aria-hidden="true"><path d="M4 44 L36 44 L46 24 L58 60 L70 14 L80 44 L98 44" stroke="#CDEFE3" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M98 44 C102 22 122 10 144 12 C142 36 122 48 98 44 Z" fill="#E9C46A"/></svg>
+  <span><b>Rawdah DMM</b><small>روضتنا</small></span>
+ </a>
+ <nav class="tabs" aria-label="App sections">
+  <a href="#home" data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</a>
+  <a href="#places" data-v="places"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11a3 3 0 1 0 6 0a3 3 0 0 0-6 0M17.657 16.657L13.414 20.9a2 2 0 0 1-2.827 0l-4.244-4.243a8 8 0 1 1 11.314 0z"/></svg>Places</a>
+  <a href="#ask" data-v="ask"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12zM8 11h.01M12 11h.01M16 11h.01"/></svg>Ask Rawdah</a>
+  <a href="#roads" data-v="roads"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21L9 3M19 21L15 3M12 6v2M12 11v2M12 16v2"/></svg>Roads</a>
+ </nav>
+ <a class="lang" href="index.html" lang="ar">عربي</a>
+</header>
+
+<main>
+<section class="view" id="v-home">
+ <div class="hero">
+  <div>
+   <p class="k">Welcome to</p>
+   <h1>Rawdah DMM, your guide to Al-Rawdah</h1>
+   <p class="s">Green, full of life, and close to everything. Visiting Dammam or new in town? Ask and we'll point you to markets, cafés, parks, mosques and hospitals, and the quickest way to get there.</p>
+   <div class="row"><a class="btn" href="#ask">Ask Rawdah</a><a class="btn alt" href="#places">Browse places</a><button class="btn alt" id="install" type="button" hidden>Install the app</button></div>
+   <p class="note" id="iosHint" hidden>On iPhone: tap Share, then "Add to Home Screen".</p>
+  </div>
+  <div class="pic">
+   <svg class="scene" viewBox="0 0 560 360" role="img" aria-label="Illustration of the Al-Rawdah entrance sign with palm trees and a road">
+    <rect width="560" height="360" fill="#CDEFE3"/>
+    <circle cx="460" cy="78" r="38" fill="#E9C46A"/>
+    <path d="M0 250 Q140 222 280 244 T560 236 V360 H0Z" fill="#E9DFC4"/>
+    <path d="M0 300 L560 282 V330 L0 350Z" fill="#0B2A3A"/>
+    <path d="M30 322 L90 320 M160 317 L220 315 M290 312 L350 310 M420 307 L480 305" stroke="#E9C46A" stroke-width="4" stroke-linecap="round"/>
+    <g id="palm"><path d="M70 262 C72 220 74 190 80 160" stroke="#5F6B70" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M80 160 C60 150 40 156 28 170 M80 160 C98 146 120 148 134 160 M80 160 C70 138 56 128 40 126 M80 160 C92 136 108 128 124 130 M80 160 C80 140 84 124 92 116" stroke="#0E7C86" stroke-width="9" fill="none" stroke-linecap="round"/></g>
+    <use href="#palm" transform="translate(400 18) scale(.85)"/>
+    <rect x="214" y="70" width="150" height="190" rx="14" fill="#0E7C86"/>
+    <rect x="200" y="258" width="178" height="14" rx="3" fill="#0B2A3A"/>
+    <path d="M232 112 L256 112 L263 98 L272 124 L281 90 L288 112 L302 112" stroke="#1FA3C8" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M302 112 C305 96 320 88 336 89 C335 106 320 115 302 112Z" fill="#E9C46A"/>
+    <text x="289" y="172" text-anchor="middle" font-family="IBM Plex Sans Arabic, sans-serif" font-size="34" font-weight="700" fill="#fff">روضتنا</text>
+    <text x="289" y="208" text-anchor="middle" font-family="IBM Plex Sans Arabic, sans-serif" font-size="17" font-weight="700" fill="#CDEFE3">RAWDAH DMM</text>
+    <rect x="440" y="200" width="78" height="40" rx="8" fill="#fff" stroke="#0B2A3A" stroke-width="3"/>
+    <path d="M470 220 H500 M490 211 L500 220 L490 229" stroke="#0E7C86" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="476" y="240" width="6" height="40" fill="#0B2A3A"/>
+   </svg>
+  </div>
+ </div>
+ <section id="myplan" hidden aria-live="polite"></section>
+ <h2>What are you looking for?</h2>
+ <div class="cats" id="cats"></div>
+ <div class="ask-cta">
+  <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#E9C46A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12zM8 11h.01M12 11h.01M16 11h.01"/></svg>
+  <p><b>First time here?</b> Tell the Rawdah assistant what you need, like "a quiet café to work in" or "how do I get to the airport?", and it gives you places with a directions button.</p>
+  <a class="btn" href="#ask" style="background:var(--gold);color:var(--navy)">Start chatting</a>
+ </div>
+</section>
+
+<section class="view" id="v-places">
+ <h2>Rawdah directory</h2>
+ <div class="tools">
+  <label for="q" class="sr">Search the directory</label>
+  <input id="q" class="search" type="search" placeholder="Search by place or street name…" autocomplete="off">
+  <div class="row" id="scopes"></div>
+ </div>
+ <div class="chips" id="fcats" aria-label="Categories"></div>
+ <div class="list" id="list" style="margin-top:12px"></div>
+ <p class="note">"In Al-Rawdah", "On the main road" and "Nearby" follow the places guide updated 30 November 2026. Places marked "Unconfirmed" come from a general neighbourhood file and their branch wasn't verified, so check the map before you go.</p>
+</section>
+
+<section class="view" id="v-ask">
+ <div class="chat">
+  <div class="chat-h">
+   <svg width="44" height="22" viewBox="0 0 150 70" aria-hidden="true"><path d="M4 44 L36 44 L46 24 L58 60 L70 14 L80 44 L98 44" stroke="#1FA3C8" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M98 44 C102 22 122 10 144 12 C142 36 122 48 98 44 Z" fill="#E9C46A"/></svg>
+   <div><b>Rawdah agent</b><span id="mode">Finds places in the neighbourhood and how to get there</span></div>
+   <button class="btn sm alt" id="locBtn" type="button" style="margin-inline-start:auto" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11a3 3 0 1 0 6 0a3 3 0 0 0-6 0M17.657 16.657L13.414 20.9a2 2 0 0 1-2.827 0l-4.244-4.243a8 8 0 1 1 11.314 0z"/></svg><span id="locTxt">Use my location</span></button>
+   <button class="btn sm alt" id="clear" type="button">New chat</button>
+  </div>
+  <div class="msgs" id="msgs" aria-live="polite"></div>
+  <div>
+   <div class="sugs" id="sugs"></div>
+   <form class="inp" id="f">
+    <label for="t" class="sr">Your message</label>
+    <input id="t" placeholder="Ask anything… e.g. where's the nearest supermarket?" autocomplete="off">
+    <button class="btn" id="send" type="submit">Send</button>
+   </form>
+  </div>
+ </div>
+</section>
+
+<section class="view" id="v-roads">
+ <h2>Roads and access</h2>
+ <p class="note" style="margin-top:0">Direction buttons open Google Maps, which picks the nearest entrance and exit for you based on your location and live traffic.</p>
+ <h2 style="font-size:22px">Main roads around the neighbourhood</h2>
+ <div class="roads" id="roadsList"></div>
+ <h2 style="font-size:22px">From Al-Rawdah to…</h2>
+ <div class="roads" id="dests"></div>
+ <h2 style="font-size:22px">Useful inner streets</h2>
+ <div class="streets" id="streets"></div>
+ <div class="sos">
+  <b>Emergencies</b>
+  <p style="margin:6px 0 0">Unified emergency number in the Eastern Province: <b>911</b> · Red Crescent ambulance: <b>997</b>. Nearest health centre inside the neighbourhood: Al Rawdah Primary Health Center, 3491 Khadija Bint Khuwaylid St.</p>
+ </div>
+</section>
+</main>
+
+<script>
+{
+const ICON={market:'M3 4h2l2.4 11h11.2L21 8H6.2M9 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM18 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2z',mall:'M6 7h12l1 14H5L6 7zM9 7a3 3 0 0 1 6 0',cafe:'M4 8h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V8zM17 9h1.5a2.5 2.5 0 0 1 0 5H17M8 3v2M12 3v2',food:'M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 2-2 6 0 8v10',sport:'M6 8v8M3 10v4M18 8v8M21 10v4M6 12h12',social:'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20a6 6 0 0 1 12 0M16 11a3 3 0 1 0 0-6M18 20a6 6 0 0 0-3-5.2',park:'M12 22v-7M12 15a5 5 0 0 0 5-5 5 5 0 0 0-5-7 5 5 0 0 0-5 7 5 5 0 0 0 5 5zM8 22h8',edu:'M22 9L12 5 2 9l10 4 10-4v6M6 10.6V16a6 3 0 0 0 12 0v-5.4',mosque:'M5 21V12a7 7 0 0 1 14 0v9M3 21h18M12 5V2M10 21v-4a2 2 0 0 1 4 0v4',health:'M10 3h4v7h7v4h-7v7h-4v-7H3v-4h7z'};
+const CATS=[['market','Supermarkets'],['mall','Malls & shops'],['cafe','Cafés'],['food','Restaurants'],['sport','Gyms & sports'],['social','Community centres'],['park','Parks'],['edu','Schools & colleges'],['mosque','Mosques'],['health','Hospitals & health']];
+const CN=Object.fromEntries(CATS);
+const SC={in:'In Al-Rawdah',road:'On the main road',near:'Nearby'};
+// [id, english name, arabic name (for maps), cat, scope, verified, address]
+const P=[
+['c1','WACAFE','وا كافيه','cafe','in',1,'Street 6579, Al Rawdah, Dammam 32256'],
+['c2','MIST Coffee Roasters','مقهى ومحمصة مست','cafe','in',1,'Abdullah Bin Suhail Al Harithi St, Al Rawdah, Dammam 32257'],
+['c3','Shorofat Cafe','مقهى شرفات','cafe','road',1,'Prince Nayef Bin Abdulaziz Rd, Al Rawdah'],
+['c4','Starbucks','ستاربكس','cafe','in',0,'Branch in or near the neighbourhood'],
+['c5','Akwab Al Saada Café','مقهى أكواب السعادة','cafe','in',0,'Al Rawdah'],
+['c6','Dunkin','دانكن','cafe','in',0,'Branch in or near the neighbourhood'],
+['c7','Asayel Coffee','قهوة أصايل','cafe','in',0,'Al Rawdah'],
+['c8','Glamour Café','كافيه قلامور','cafe','in',0,'Al Rawdah'],
+['c9','Karak & More Café','كافيه كرك وأكثر','cafe','in',0,'Al Rawdah'],
+['f1','Best Falafel','بست فلافل','food','in',1,'Al Rawdah, Dammam'],
+['f2','Maestro Pizza','مايسترو بيتزا','food','in',1,'Al Rawdah, Dammam'],
+['f3','Al Baik','البيك','food','in',0,'Branch in or near the neighbourhood'],
+['f4','Al Tazaj','الطازج','food','in',0,'Branch in or near the neighbourhood'],
+['f5','Herfy','هرفي','food','in',0,'Branch in or near the neighbourhood'],
+['f6','Shawarma Zaman','شاورما زمان','food','in',0,'Al Rawdah'],
+['f7','Little Caesars','ليتل سيزر','food','in',0,'Branch in or near the neighbourhood'],
+['f8','Karak Box','كرك بوكس','food','in',0,'Al Rawdah'],
+['m1','LuLu Express Al Rawdah','لولو إكسبرس الروضة','market','in',1,'Al Rawdah branch, Dammam'],
+['m2','Al Othaim Markets, Rawdah 327','أسواق العثيم فرع الروضة 327','market','road',1,'King Fahd Rd, Al Rawdah, Dammam'],
+['m3','Danube','الدانوب','market','road',1,'King Fahd Rd, outside Al Rawdah'],
+['m4','Hyper Panda','هايبر بنده','market','in',0,'Nearby branch, check the map'],
+['m5','Tamimi Markets','سوبرماركت التميمي','market','in',0,'Nearby branch, check the map'],
+['l1','LuLu Mall Dammam','لولو مول الدمام','mall','near',1,'Street 18, King Fahd Rd, Al Adamah, Dammam 32242'],
+['l2','Refad Square','رفاد سكوير','mall','near',1,'Ali Bin Abi Talib St, Al Waha, Dammam 32255'],
+['g1','Al Rawdah sports fields','ملاعب حي الروضة','sport','in',0,'Al Rawdah'],
+['g2','Fitness First','فتنس فيرست','sport','in',0,'Nearby branch, check the map'],
+['g3','CrossFit','كروس فيت','sport','in',0,'Al Rawdah'],
+['s1','Al Rawdah Community Development Association','جمعية التنمية الأهلية بالروضة','social','in',1,'Amer Bin Fuhairah St, Al Rawdah, Dammam'],
+['k1','Al Naseem Park','حديقة النسيم','park','in',1,'7036 Halimah Al Saadiyah St, Al Rawdah, Dammam 32256'],
+['k2','Al Rawdah Park','حديقة الروضة','park','in',0,'Green space and kids\' play area'],
+['k3','Al Nahar Park','حديقة النهار','park','in',0,'Al Rawdah'],
+['k4','Al Khuzama Park','حديقة الخزامى','park','in',0,'Al Rawdah'],
+['k5','Al Wurood Park','حديقة الورود','park','in',0,'Al Rawdah'],
+['k6','Al Baidaa Park walkway','ممشى حديقة البيداء','park','in',0,'Walking and jogging track'],
+['e1','Al Tarbiyah National Schools','مدارس التربية الأهلية','edu','in',1,'7730 Al Najah St, Al Rawdah, Dammam 32257'],
+['e2','Riyadh Al Islam National Schools','مدارس رياض الإسلام الأهلية','edu','in',1,'Al Rawdah, Dammam'],
+['e3','Al Ansar National Schools','مدارس الأنصار الأهلية','edu','in',1,'Al Rawdah, Dammam'],
+['e4','Baraem Al Mashael Kindergarten','روضة براعم المشاعل','edu','in',0,'Al Rawdah'],
+['e5','Imam Abdulrahman Bin Faisal University','جامعة الإمام عبدالرحمن بن فيصل','edu','near',1,'On Road 610, outside the neighbourhood'],
+['e6','Saudi Electronic University','الجامعة السعودية الإلكترونية','edu','near',0,'Near the neighbourhood, check the map'],
+['q1','Omar Bin Al Khattab Mosque','مسجد عمر بن الخطاب','mosque','in',0,'Al Rawdah'],
+['q2','Al Furqan Mosque','مسجد الفرقان','mosque','in',0,'Al Rawdah'],
+['q3','Imam Al Shafi\'i Mosque','مسجد الإمام الشافعي','mosque','in',0,'Al Rawdah'],
+['q4','Bilal Bin Rabah Mosque','مسجد بلال بن رباح','mosque','in',0,'Al Rawdah'],
+['q5','King Abdulaziz Mosque','مسجد الملك عبدالعزيز','mosque','near',0,'Check the map'],
+['h1','Al Rawdah Primary Health Center','مركز صحي الروضة','health','in',1,'3491 Khadija Bint Khuwaylid St, Al Rawdah, Dammam 32256'],
+['h2','Al Wajha Specialist Medical Complex','مجمع الواجهة الطبي التخصصي','health','road',1,'Al Rawdah, on the Dhahran–Jubail side road'],
+['h3','Al Rawda General Hospital','مستشفى الروضة العام','health','near',1,'Prince Mohammed Bin Fahd St, Al Tubaishi, Dammam 32233'],
+['h4','Royal Medical Complex','مجمع رويال الطبي','health','in',0,'Al Rawdah'],
+['h5','King Fahad Specialist Hospital','مستشفى الملك فهد التخصصي','health','near',0,'Near the neighbourhood, check the map']
+].map(([id,n,ar,c,s,v,a])=>({id,n,ar,c,s,v,a}));
+const BY=Object.fromEntries(P.map(p=>[p.id,p]));
+const ROADS=[
+['King Fahd Road','The big artery along the neighbourhood. It takes you to central Dammam, Al Khobar and Dhahran. Al Othaim Rawdah and Danube are on it.','طريق الملك فهد الدمام'],
+['Prince Nayef Bin Abdulaziz Road','On the edge of the neighbourhood, with cafés and shops such as Shorofat Cafe.','طريق الأمير نايف بن عبدالعزيز حي الروضة الدمام'],
+['Dhahran–Jubail side road','Home to Al Wajha Specialist Medical Complex.','طريق الظهران الجبيل حي الروضة الدمام']];
+const DESTS=[['King Fahd International Airport','King Fahd International Airport'],['Central Dammam','Dammam city center'],['Dammam Corniche','Dammam Corniche'],['Al Khobar','Al Khobar'],['Dhahran','Dhahran'],['Imam Abdulrahman Bin Faisal University','Imam Abdulrahman Bin Faisal University'],['Dammam railway station','Dammam railway station'],['Al Rawda General Hospital','Al Rawda General Hospital Dammam']];
+const STREETS=[['Halimah Al Saadiyah St','Al Naseem Park'],['Khadija Bint Khuwaylid St','Al Rawdah Primary Health Center'],['Al Najah St','Al Tarbiyah National Schools'],['Amer Bin Fuhairah St','Community Development Association'],['Abdullah Bin Suhail Al Harithi St','MIST Coffee Roasters']];
+const HOME='حي الروضة، الدمام';
+const enc=encodeURIComponent;
+const qOf=p=>p.ar+(p.s==='near'?' الدمام':' حي الروضة الدمام');
+const mapUrl=p=>'https://www.google.com/maps/search/?api=1&query='+enc(qOf(p));
+const dirUrl=p=>'https://www.google.com/maps/dir/?api=1&destination='+enc(qOf(p));
+const fromRawdah=d=>'https://www.google.com/maps/dir/?api=1&origin='+enc(HOME)+'&destination='+enc(d);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const svg=c=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+ICON[c]+'"/></svg>';
+const $=id=>document.getElementById(id);
+const API=(document.querySelector('meta[name=assistant-api]')||{}).content||'';
+const LANG='en';
+// ---------- shared state, kept on the visitor's device ----------
+// COORDS: exact coordinates per place id, [latitude, longitude]. Leave a place out until you have checked it.
+// How: open the place in Google Maps, right-click (or long-press) its pin, and copy the two numbers shown first.
+// Example: c2:[26.39, 50.12],
+const COORDS={
+};
+const STORE='rawdah.v1';
+const S=(()=>{const d={favs:[],profile:[],plan:null,route:null};try{return Object.assign(d,JSON.parse(localStorage.getItem(STORE)||'{}'))}catch(e){return d}})();
+const saveS=()=>{try{localStorage.setItem(STORE,JSON.stringify(S))}catch(e){}};
+const isFav=id=>S.favs.includes(id);
+
+// ---------- the agent's instructions and tools (shared by the app and the server) ----------
+const SPEC={
+rules:{
+ar:`أنت "وكيل روضتنا" داخل تطبيق روضتنا لحي الروضة في الدمام. ما تكتفي بالجواب: تنفّذ للمستخدم بأدواتك.
+طريقة شغلك:
+- افهم وش يبي المستخدم، ثم استخدم الأدوات. لا تذكر أي مكان إلا من نتائج search_places أو nearest_places.
+- "قريب مني" أو "أقرب": استخدم nearest_places. إذا الموقع غير معروف، قل له يضغط زر الموقع (الدبوس فوق خانة الكتابة)، واقترح بالأثناء أماكن داخل الحي.
+- إذا طلب أكثر من محطة أو خطة زيارة (مثل "عندي 3 ساعات..."): اختر الأماكن بأدوات البحث، رتّبها ترتيب منطقي، ثم نادِ plan_route مرة وحدة بكل المحطات بالترتيب. لا تخترع أوقات مشوار.
+- إذا يبي يتصفح تصنيف أو محفوظاته: نادِ open_directory.
+- إذا طلب يحفظ مكان أو يشيله: نادِ save_favorite.
+- الساكن الجديد: اسأله سؤالين أو ثلاثة قصيرة بالكثير (عنده أطفال؟ عنده سيارة؟ وش أول احتياجاته؟)، ثم نادِ create_plan بـ 4 إلى 8 خطوات واضحة مربوطة بأماكن (مدرسة، مركز صحي، مسجد، سوبرماركت، حديقة...). ونادِ save_profile بحقائق قصيرة قالها المستخدم عن نفسه (مثل "عنده طفلين"، "ما عنده سيارة"). لا تحفظ أي تفاصيل صحية أو مالية أو حساسة، ولا تخمّن.
+- web_search (إذا متاح) فقط للتحقق من معلومات حالية مثل أوقات الدوام أو هل الفرع شغّال؛ قل وش لقيت وإنه ممكن يتغير. إذا ما هو متاح قل إنك ما تقدر تتحقق مباشرة واقترح صفحة المكان في الخرائط.
+- استفد من ملف المستخدم ومحفوظاته وخطته في السياق إذا تفيد.
+- بعد كل مكان تذكره اكتب رمزه مثل [[c1]]. للوجهات من get_roads اكتب [[dest:اسم الوجهة]] بالاسم العربي كما هو.
+- وضّح موقع كل مكان (داخل الحي، على الطريق، قريب) ونبّه على "غير المؤكد".
+- لا تخترع مسافات أو أرقام جوال أو أسعار أو أوقات. المسافات فقط من nearest_places.
+- رد بلغة المستخدم، بلهجة شرقاوية ودودة ومختصرة (2 إلى 6 أسطر)، بدون إيموجي ولا Markdown ولا جداول.
+- للطوارئ الصحية: 911 أو الهلال الأحمر 997 فوراً.`,
+en:`You are the "Rawdah agent" inside the Rawdah DMM app for the Al-Rawdah neighbourhood in Dammam, Saudi Arabia. You don't just answer: you act for the user with your tools.
+How to work:
+- Understand the goal, then use tools. Only mention places returned by search_places or nearest_places.
+- "Near me" / "closest": call nearest_places. If the location is unknown, ask the user to tap the location button (the pin above the message box), and meanwhile suggest places inside Al-Rawdah.
+- Several stops or a visit plan ("I have 3 hours..."): pick places with the search tools, put them in a sensible order, then call plan_route once with all stops in order. Never invent travel times.
+- When the user wants to browse a category or their saved places, call open_directory.
+- When the user asks to save or remove a place, call save_favorite.
+- New residents: ask at most 2 or 3 short questions (kids? a car? what they need first?), then call create_plan with 4 to 8 concrete steps linked to places (school, health centre, mosque, supermarket, park...). Call save_profile with short facts the user stated about themselves (e.g. "has two kids", "no car"). Never save health, financial or other sensitive details, and never guess.
+- web_search (when available) only to check current details such as opening hours or whether a branch is still open; say what you found and that it may change. If it isn't available, say you can't check live and suggest the place's map listing.
+- Use the user's saved profile, favourites and plan from the context when relevant.
+- After each place you mention, write its id like [[c1]]. For destinations from get_roads write [[dest:Name]] with the English name exactly as given.
+- Say where each place is (in Al-Rawdah, on the main road, nearby) and flag unconfirmed ones.
+- Never invent distances, phone numbers, prices or hours. Distances only from nearest_places.
+- Reply in the user's language, warm and brief (2 to 6 lines), no emoji, no Markdown, no tables.
+- Medical emergency: 911 or the Red Crescent on 997 right away.`},
+tools:[
+{name:'search_places',kind:'data',description:'Searches the Al-Rawdah places directory (Arabic or English words). Returns up to 10 places.',
+ input_schema:{type:'object',properties:{text:{type:'string',description:'Search words (optional)'},category:{type:'string',enum:['market','mall','cafe','food','sport','social','park','edu','mosque','health']},scope:{type:'string',enum:['in','road','near'],description:'in = inside the neighbourhood, road = on a main road, near = nearby'},favorites_only:{type:'boolean'}}}},
+{name:'get_roads',kind:'data',description:'Main roads around the neighbourhood, known inner streets, and destinations that have a directions link from Al-Rawdah.',
+ input_schema:{type:'object',properties:{}}},
+{name:'nearest_places',kind:'data',description:"Places closest to the user's current location, with distance in km where the place has checked coordinates. Tells you if the location is unknown.",
+ input_schema:{type:'object',properties:{category:{type:'string',enum:['market','mall','cafe','food','sport','social','park','edu','mosque','health']},text:{type:'string'},limit:{type:'integer',minimum:1,maximum:8}}}},
+{name:'open_directory',kind:'action',description:'Opens the Places tab in the app for the user, filtered as given.',
+ input_schema:{type:'object',properties:{category:{type:'string',enum:['market','mall','cafe','food','sport','social','park','edu','mosque','health']},scope:{type:'string',enum:['in','road','near']},query:{type:'string'},favorites_only:{type:'boolean'}}}},
+{name:'save_favorite',kind:'action',description:"Saves a place to the user's favourites on their device, or removes it.",
+ input_schema:{type:'object',properties:{place_id:{type:'string'},remove:{type:'boolean'}},required:['place_id']}},
+{name:'plan_route',kind:'action',description:"Builds one Google Maps route through 1 to 9 places in the given order, starting from the user's location, and shows it as a button.",
+ input_schema:{type:'object',properties:{place_ids:{type:'array',items:{type:'string'},minItems:1,maxItems:9},travel_mode:{type:'string',enum:['driving','walking']}},required:['place_ids']}},
+{name:'create_plan',kind:'action',description:"Saves a personal checklist for the user (e.g. a new resident's settling-in plan) and shows it on the app's home screen. Replaces any previous plan.",
+ input_schema:{type:'object',properties:{title:{type:'string'},items:{type:'array',minItems:1,maxItems:10,items:{type:'object',properties:{title:{type:'string'},place_id:{type:'string'}},required:['title']}}},required:['title','items']}},
+{name:'save_profile',kind:'action',description:'Remembers short facts the user stated about themselves (max 6), on their device, to personalise later answers.',
+ input_schema:{type:'object',properties:{facts:{type:'array',items:{type:'string'},minItems:1,maxItems:6}},required:['facts']}}
+]};
+
+
+const views=['home','places','ask','roads'];
+function show(){const h=location.hash.slice(1);const v=views.includes(h)?h:'home';for(const x of views)$('v-'+x).classList.toggle('on',x===v);for(const a of document.querySelectorAll('.tabs a'))if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');if(v==='ask')setTimeout(()=>$('t').focus(),50);window.scrollTo(0,0)}
+addEventListener('hashchange',show);
+
+$('cats').innerHTML=CATS.map(([k,l])=>{const n=P.filter(p=>p.c===k).length;return '<button class="cat" type="button" data-c="'+k+'"><span class="ic">'+svg(k)+'</span><span><b>'+l+'</b><span>'+n+(n===1?' place':' places')+'</span></span></button>'}).join('');
+$('cats').addEventListener('click',e=>{const b=e.target.closest('.cat');if(!b)return;st.cat=b.dataset.c;st.q='';$('q').value='';renderPlaces();location.hash='places'});
+
+const st={cat:'',scope:'',q:'',fav:false};
+$('fcats').innerHTML='<button class="chip" type="button" data-c="">All</button>'+CATS.map(([k,l])=>'<button class="chip" type="button" data-c="'+k+'">'+l+'</button>').join('');
+$('scopes').innerHTML='<button class="chip" type="button" data-s="">Everywhere</button>'+Object.entries(SC).map(([k,l])=>'<button class="chip" type="button" data-s="'+k+'">'+l+'</button>').join('')+'<button class="chip" type="button" data-s="fav">My saved</button>';
+$('fcats').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){st.cat=b.dataset.c;renderPlaces()}});
+$('scopes').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;if(b.dataset.s==='fav')st.fav=!st.fav;else st.scope=b.dataset.s;renderPlaces()});
+$('q').addEventListener('input',e=>{st.q=e.target.value;renderPlaces()});
+const norm=s=>String(s).toLowerCase().replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/['’\-–,]/g,' ');
+function match(p,q){if(!q)return true;const hay=norm(p.n+' '+p.ar+' '+p.a+' '+CN[p.c]);return norm(q).split(/\s+/).filter(Boolean).every(w=>hay.includes(w))}
+const card=p=>'<article class="pl"><header><span class="ic">'+svg(p.c)+'</span><div style="flex:1"><h3>'+esc(p.n)+'</h3><div class="en" lang="ar" dir="rtl">'+esc(p.ar)+'</div></div><button class="fav" type="button" data-fav="'+p.id+'" aria-pressed="'+isFav(p.id)+'" aria-label="Save '+esc(p.n)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-9-9a4.8 4.8 0 0 1 9-3 4.8 4.8 0 0 1 9 3c-2 4.6-9 9-9 9z"/></svg></button></header><div class="row" style="gap:6px"><span class="tag '+p.s+'">'+SC[p.s]+'</span><span class="tag">'+CN[p.c]+'</span>'+(p.v?'':'<span class="tag unv">Unconfirmed</span>')+'</div><p>'+esc(p.a)+'</p><div class="row"><a class="btn sm" href="'+dirUrl(p)+'" target="_blank" rel="noopener">Directions from me</a><a class="btn sm alt" href="'+mapUrl(p)+'" target="_blank" rel="noopener">On the map</a></div></article>';
+function renderPlaces(){
+ for(const b of $('fcats').children)b.setAttribute('aria-pressed',b.dataset.c===st.cat);
+ for(const b of $('scopes').children)b.setAttribute('aria-pressed',b.dataset.s==='fav'?st.fav:b.dataset.s===st.scope);
+ const r=P.filter(p=>(!st.cat||p.c===st.cat)&&(!st.scope||p.s===st.scope)&&(!st.fav||isFav(p.id))&&match(p,st.q)).sort((a,b)=>b.v-a.v);
+ $('list').innerHTML=r.length?r.map(card).join(''):'<div class="empty">Nothing matches that search. Try another word, or ask the Rawdah assistant.</div>';
+}
+renderPlaces();
+
+$('roadsList').innerHTML=ROADS.map(([n,d,q])=>'<div class="sign"><b>'+n+'</b><p>'+d+'</p><a class="btn sm" href="https://www.google.com/maps/search/?api=1&query='+enc(q)+'" target="_blank" rel="noopener">See it on the map</a></div>').join('')+'<div class="sign" style="background:var(--tealbg)"><b>From where you are to Al-Rawdah</b><p>Visiting? Let Maps pick the nearest way into the neighbourhood.</p><a class="btn sm" href="https://www.google.com/maps/dir/?api=1&destination='+enc(HOME)+'" target="_blank" rel="noopener">Take me to Al-Rawdah</a></div>';
+$('dests').innerHTML=DESTS.map(([a,e])=>'<div class="dest"><b>'+a+'</b><a class="btn sm" href="'+fromRawdah(e)+'" target="_blank" rel="noopener">Directions</a></div>').join('');
+$('streets').innerHTML=STREETS.map(([s,w])=>'<div class="st"><b>'+s+'</b><span>Landmark: '+w+'</span></div>').join('');
+
+// ---------- the Rawdah agent ----------
+const L={
+ar:{sugs:['أنا ساكن جديد، ساعدني أستقر','وين أقرب كافيه مني؟','عندي 3 ساعات: قهوة ثم حديقة للأطفال ثم عشا','احفظ لي حديقة النسيم','افتح محفوظاتي','هل مقهى مِست مفتوح الحين؟','كيف أطلع للمطار؟'],
+ hello:'يا هلا! أنا وكيل روضتنا. أقدر أدوّر لك الأماكن، أرتّب لك مشوار بأكثر من محطة، أحفظ لك المفضلة، وأسوي لك خطة استقرار لو أنت ساكن جديد. وش تبي؟',
+ smart:'الوكيل الذكي متصل',quick:'وضع البحث السريع',busy:'الضغط عالي شوي، جرّب بعد دقيقة.',fail:'صار خلل بسيط، جرّب مرة ثانية.',stopped:'توقفت.',
+ locOff:'استخدم موقعي',locOn:'موقعك مفعّل',locAsk:'جاري تحديد موقعك…',locFail:'ما قدرت أحدد موقعك. تأكد إنك سمحت للتطبيق بالموقع، أو جرّب من التطبيق المثبّت.',locOk:'تمام، صرت أعرف موقعك التقريبي. اسألني عن أقرب مكان.',
+ noLoc:'موقع المستخدم غير معروف: اطلب منه يضغط زر "استخدم موقعي".',
+ route:'ابدأ المسار في الخرائط',routeStops:'محطات المشوار',planBtn:'شوف خطتك في الرئيسية',dirBtn:'افتح الدليل',saved:'انحفظ في محفوظاتك',removed:'انشال من محفوظاتك',sources:'المصادر',
+ myTitle:'خطتي في روضتنا',favs:n=>'محفوظاتك: '+n+' أماكن',showFavs:'اعرضها',profile:'اللي يعرفه الوكيل عنك',clear:'امسح بياناتي',cleared:'انمسحت بياناتك من هالجهاز.',lastRoute:'آخر مشوار',dir:'الطريق',
+ favAdd:'احفظ',favDel:'محفوظ',ctx:'سياق من التطبيق',user:'سؤال المستخدم',webNo:'web_search غير متاح في هذا الوضع.'},
+en:{sugs:['I just moved here, help me settle in','Where is the closest café to me?','I have 3 hours: coffee, then a park for kids, then dinner','Save Al Naseem Park for me','Open my saved places','Is MIST Coffee open right now?','How do I get to the airport?'],
+ hello:"Welcome! I'm the Rawdah agent. I can find places, plan a trip with several stops, save your favourites, and make you a settling-in plan if you're new here. What do you need?",
+ smart:'Smart agent connected',quick:'Quick search mode',busy:'Things are busy right now, try again in a minute.',fail:'Something went wrong, please try again.',stopped:'Stopped.',
+ locOff:'Use my location',locOn:'Location on',locAsk:'Finding your location…',locFail:"I couldn't get your location. Check that the app may use it, or try the installed app.",locOk:'Got it, I know roughly where you are now. Ask me what is closest.',
+ noLoc:'The user\'s location is unknown: ask them to tap "Use my location".',
+ route:'Start the route in Maps',routeStops:'Stops',planBtn:'See your plan on Home',dirBtn:'Open the directory',saved:'Saved to your places',removed:'Removed from your places',sources:'Sources',
+ myTitle:'My Rawdah plan',favs:n=>'Saved places: '+n,showFavs:'Show them',profile:'What the agent knows about you',clear:'Clear my data',cleared:'Your data was cleared from this device.',lastRoute:'Last route',dir:'Directions',
+ favAdd:'Save',favDel:'Saved',ctx:'Context from the app',user:'User question',webNo:'web_search is not available in this mode.'}
+}[LANG];
+
+const SEP=LANG==='ar'?' ← ':' → ';
+let loc=null,hist=[],busy=false,sample=null,ctl=null,turn=null;
+const msgs=$('msgs');
+const pin='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11a3 3 0 1 0 6 0a3 3 0 0 0-6 0M17.657 16.657L13.414 20.9a2 2 0 0 1-2.827 0l-4.244-4.243a8 8 0 1 1 11.314 0z"/></svg>';
+const nameOf=p=>p.n;
+const otherName=p=>LANG==='ar'?p.e:p.ar;
+const out=p=>({id:p.id,name:p.n,other_name:otherName(p)||'',category:CN[p.c],where:SC[p.s],verified:!!p.v,address:p.a,saved:isFav(p.id)});
+const rank=(a,b)=>b.v-a.v||(a.s==='in'?-1:b.s==='in'?1:0);
+function km(a,[lat,lng]){const R=6371,r=x=>x*Math.PI/180,dl=r(lat-a.lat),dg=r(lng-a.lng);const h=Math.sin(dl/2)**2+Math.cos(r(a.lat))*Math.cos(r(lat))*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+const q=p=>qOf(p);
+
+// ----- tools that read data -----
+function tSearch({text='',category='',scope='',favorites_only=false}={}){
+ let r=P.filter(p=>(!category||p.c===category)&&(!scope||p.s===scope)&&(!favorites_only||isFav(p.id)));
+ const m=r.filter(p=>match(p,text));if(m.length||!category)r=m;
+ return r.sort(rank).slice(0,10).map(out);
+}
+function tNearest({category='',text='',limit=5}={}){
+ if(!loc)return {location_known:false,note:L.noLoc};
+ const r=P.filter(p=>(!category||p.c===category)&&match(p,text));
+ const withD=r.filter(p=>COORDS[p.id]).map(p=>({...out(p),distance_km:Math.round(km(loc,COORDS[p.id])*10)/10})).sort((a,b)=>a.distance_km-b.distance_km).slice(0,limit);
+ const rest=r.filter(p=>!COORDS[p.id]).sort(rank).slice(0,Math.max(0,limit-withD.length)||3).map(out);
+ return {location_known:true,with_distance:withD,without_coordinates:rest,note:'Places without coordinates have no distance. Their directions button starts from the user\'s location, so Maps shows the real distance.'};
+}
+function tRoads(){return {main_roads:ROADS.map(([n,d])=>({name:n,info:d})),inner_streets:STREETS.map(([s,w])=>({street:s,landmark:w})),destinations:DESTS.map(d=>d[0])}}
+
+// ----- tools that act in the app -----
+function routeUrl(ids,mode){
+ const ps=ids.map(i=>BY[i]).filter(Boolean);
+ let u='https://www.google.com/maps/dir/?api=1&travelmode='+(mode==='walking'?'walking':'driving')+'&destination='+enc(q(ps[ps.length-1]));
+ if(ps.length>1)u+='&waypoints='+ps.slice(0,-1).map(p=>enc(q(p))).join('%7C');
+ if(loc)u+='&origin='+loc.lat.toFixed(5)+','+loc.lng.toFixed(5);
+ return {url:u,stops:ps.map(nameOf)};
+}
+function act(name,input={}){
+ if(name==='open_directory'){
+  st.cat=input.category||'';st.scope=input.scope||'';st.fav=!!input.favorites_only;st.q=input.query||'';$('q').value=st.q;renderPlaces();
+  if(turn)turn.nav='places';
+  return {ok:true,shown:$('list').querySelectorAll('.pl').length};
+ }
+ if(name==='save_favorite'){
+  const p=BY[input.place_id];if(!p)return {ok:false,error:'unknown place_id'};
+  S.favs=S.favs.filter(i=>i!==p.id);if(!input.remove)S.favs.push(p.id);saveS();renderPlaces();renderPlan();
+  if(turn)turn.cards.push({kind:'note',text:(input.remove?L.removed:L.saved)+': '+p.n});
+  return {ok:true,place:p.n,saved:!input.remove};
+ }
+ if(name==='plan_route'){
+  const ids=(input.place_ids||[]).filter(i=>BY[i]).slice(0,9);if(!ids.length)return {ok:false,error:'no valid place ids'};
+  const r=routeUrl(ids,input.travel_mode);S.route={...r,at:Date.now()};saveS();renderPlan();
+  if(turn)turn.cards.push({kind:'route',...r});
+  return {ok:true,stops:r.stops,starts_from:loc?'user location':'user location (set by Maps)'};
+ }
+ if(name==='create_plan'){
+  const items=(input.items||[]).slice(0,10).map(i=>({title:String(i.title||'').slice(0,140),place_id:BY[i.place_id]?i.place_id:null,done:false})).filter(i=>i.title);
+  if(!items.length)return {ok:false,error:'no items'};
+  S.plan={title:String(input.title||L.myTitle).slice(0,80),items};saveS();renderPlan();
+  if(turn)turn.cards.push({kind:'plan'});
+  return {ok:true,items:items.length};
+ }
+ if(name==='save_profile'){
+  const f=(input.facts||[]).map(x=>String(x).trim().slice(0,100)).filter(Boolean);
+  S.profile=[...new Set([...S.profile,...f])].slice(-10);saveS();renderPlan();
+  return {ok:true,remembered:S.profile.length};
+ }
+ if(name==='search_places')return tSearch(input);
+ if(name==='nearest_places')return tNearest(input);
+ if(name==='get_roads')return tRoads();
+ return {error:'unknown tool'};
+}
+function context(webAvailable){
+ return {location_known:!!loc,location:loc?{lat:+loc.lat.toFixed(3),lng:+loc.lng.toFixed(3)}:null,
+  profile:S.profile,favorites:S.favs.filter(i=>BY[i]).map(i=>({id:i,name:BY[i].n})),
+  plan:S.plan?{title:S.plan.title,items:S.plan.items.map(i=>({title:i.title,done:i.done}))}:null,web_search_available:webAvailable};
+}
+
+// ----- home: my plan, route, favourites, profile -----
+function renderPlan(){
+ const box=$('myplan');if(!box)return;
+ const has=S.plan||S.route||S.favs.length||S.profile.length;box.hidden=!has;if(!has)return;
+ let h='<h2>'+esc(S.plan?S.plan.title:L.myTitle)+'</h2>';
+ if(S.plan)h+='<ul class="todo">'+S.plan.items.map((it,i)=>{const p=it.place_id&&BY[it.place_id];
+  return '<li><label><input type="checkbox" data-i="'+i+'"'+(it.done?' checked':'')+'> <span>'+esc(it.title)+(p?' · <b>'+esc(p.n)+'</b>':'')+'</span></label>'+(p?'<a class="btn sm alt" href="'+dirUrl(p)+'" target="_blank" rel="noopener">'+L.dir+'</a>':'')+'</li>'}).join('')+'</ul>';
+ if(S.route)h+='<div class="routecard"><b>'+L.lastRoute+'</b><span>'+S.route.stops.map(esc).join(SEP)+'</span><a class="btn sm" href="'+S.route.url+'" target="_blank" rel="noopener">'+L.route+'</a></div>';
+ h+='<div class="row" style="align-items:center;margin-top:12px">';
+ if(S.favs.length)h+='<span>'+L.favs(S.favs.length)+'</span><button class="btn sm alt" type="button" id="showFavs">'+L.showFavs+'</button>';
+ h+='<button class="btn sm alt" type="button" id="clearData" style="margin-inline-start:auto">'+L.clear+'</button></div>';
+ if(S.profile.length)h+='<p class="note">'+L.profile+': '+S.profile.map(esc).join('، ')+'</p>';
+ box.innerHTML=h;
+}
+$('myplan').addEventListener('change',e=>{const i=e.target.dataset.i;if(i!=null&&S.plan){S.plan.items[i].done=e.target.checked;saveS()}});
+$('myplan').addEventListener('click',e=>{
+ if(e.target.id==='showFavs'){act('open_directory',{favorites_only:true});location.hash='places'}
+ if(e.target.id==='clearData'){S.favs=[];S.profile=[];S.plan=null;S.route=null;saveS();renderPlan();renderPlaces();hist=[];hello();addMsg('bot',L.cleared)}
+});
+$('list').addEventListener('click',e=>{const b=e.target.closest('[data-fav]');if(!b)return;const id=b.dataset.fav;act('save_favorite',{place_id:id,remove:isFav(id)})});
+
+// ----- chat -----
+$('sugs').innerHTML=L.sugs.map(s=>'<button class="chip" type="button">'+esc(s)+'</button>').join('');
+$('sugs').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)ask(b.textContent)});
+function addMsg(who,text){const d=document.createElement('div');d.className='m '+who;d.dir='auto';d.textContent=text;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d}
+function link(cls,href,label,icon){const a=document.createElement('a');a.className=cls;a.href=href;a.target='_blank';a.rel='noopener';if(icon)a.innerHTML=icon;a.appendChild(document.createTextNode(label));return a}
+function paint(el,text,final,extra={}){
+ const ids=[];const clean=String(text||'').replace(/\[\[([^\]]+)\]\]/g,(m,k)=>{k=k.trim();if(!ids.includes(k))ids.push(k);return ''}).replace(/[ \t]+\n/g,'\n').replace(/ {2,}/g,' ').trim();
+ el.textContent=clean||'…';
+ if(!final)return;
+ const box=document.createElement('div');box.className='refs';
+ for(const k of ids){
+  if(k.startsWith('dest:')){const n=k.slice(5).trim().toLowerCase();const d=DESTS.find(x=>x[0].toLowerCase()===n);if(d)box.appendChild(link('ref',fromRawdah(d[1]),(LANG==='ar'?'الطريق إلى ':'Directions to ')+d[0],pin))}
+  else if(BY[k])box.appendChild(link('ref',dirUrl(BY[k]),BY[k].n,pin));
+ }
+ if(box.children.length)el.appendChild(box);
+ for(const c of (turn&&turn.cards)||[]){
+  const d=document.createElement('div');d.className='card';
+  if(c.kind==='route'){const b=document.createElement('b');b.textContent=L.routeStops+': ';d.appendChild(b);d.appendChild(document.createTextNode(c.stops.join(SEP)));d.appendChild(link('btn sm',c.url,L.route))}
+  else if(c.kind==='plan'){const a=document.createElement('a');a.className='btn sm';a.href='#home';a.textContent=L.planBtn;d.appendChild(a)}
+  else d.textContent=c.text;
+  el.appendChild(d);
+ }
+ if(turn&&turn.nav==='places'){const d=document.createElement('div');d.className='card';const a=document.createElement('a');a.className='btn sm';a.href='#places';a.textContent=L.dirBtn;d.appendChild(a);el.appendChild(d)}
+ const src=(extra.sources||[]).filter(s=>/^https:\/\//.test(s.url)).slice(0,5);
+ if(src.length){const d=document.createElement('div');d.className='card src';const b=document.createElement('b');b.textContent=L.sources+': ';d.appendChild(b);src.forEach(s=>d.appendChild(link('',s.url,s.title||new URL(s.url).hostname)));el.appendChild(d)}
+}
+function localAnswer(qs){
+ const t=qs.toLowerCase();
+ if(LANG==='ar'){
+  if(/(طريق|مطار|اطلع|مدخل|مخرج|خبر|ظهران)/.test(t))return 'افتح قسم «الطرق»، فيه المحاور الرئيسية وأزرار الطريق من الروضة للمطار والخبر والظهران.[[dest:مطار الملك فهد الدولي]]';
+  const c=(/(قهو|كوفي|كافي)/.test(t)&&'cafe')||(/(اكل|أكل|مطعم|جوع|عشا|غدا)/.test(t)&&'food')||(/(سوق|بقال|سوبر)/.test(t)&&'market')||(/(مستشف|صح|طبي|عياد)/.test(t)&&'health')||(/(حديق|اطفال|أطفال|ممشى)/.test(t)&&'park')||(/(مسجد|جامع|صلا)/.test(t)&&'mosque')||(/(مدرس|كلي|جامعة)/.test(t)&&'edu')||(/(نادي|رياض|جيم)/.test(t)&&'sport');
+  if(c){const r=P.filter(p=>p.c===c).sort(rank).slice(0,5);return 'هذي أبرز '+CN[c]+' عندنا:\n'+r.map(p=>'• '+p.n+' ('+SC[p.s]+(p.v?'':'، غير مؤكد')+')[['+p.id+']]').join('\n')}
+  return 'ما فهمت عليك زين. جرّب تختار من الاقتراحات تحت، أو تصفّح «الدليل».';
+ }
+ if(/(road|airport|get to|entrance|exit|khobar|dhahran|corniche|station|direction)/.test(t))return 'Open the "Roads" tab: it has the main roads and direction buttons from Al-Rawdah to the airport, Al Khobar, Dhahran and more.[[dest:King Fahd International Airport]]';
+ const c=(/(coffee|caf)/.test(t)&&'cafe')||(/(food|eat|restaurant|hungry|lunch|dinner)/.test(t)&&'food')||(/(supermarket|grocer|market)/.test(t)&&'market')||(/(mall|shop)/.test(t)&&'mall')||(/(hospital|clinic|doctor|health|medical)/.test(t)&&'health')||(/(park|kids|walk)/.test(t)&&'park')||(/(mosque|pray)/.test(t)&&'mosque')||(/(school|college|university)/.test(t)&&'edu')||(/(gym|sport|fitness)/.test(t)&&'sport');
+ if(c){const r=P.filter(p=>p.c===c).sort(rank).slice(0,5);return 'Here are the top '+CN[c].toLowerCase()+' we know:\n'+r.map(p=>'• '+p.n+' ('+SC[p.s]+(p.v?'':', unconfirmed')+')[['+p.id+']]').join('\n')}
+ return "Sorry, I didn't quite get that. Try one of the suggestions below, or browse the Places tab.";
+}
+function done(el){busy=false;$('send').disabled=false;msgs.scrollTop=msgs.scrollHeight;if(turn&&turn.nav)setTimeout(()=>{location.hash=turn.nav},1400)}
+async function ask(qs){
+ qs=qs.trim();if(!qs||busy)return;busy=true;$('send').disabled=true;$('t').value='';
+ addMsg('me',qs);const el=addMsg('bot','…');turn={cards:[],nav:null};
+ const conv=[...hist,{role:'user',content:qs}];
+ if(sample){
+  const ctx=L.ctx+' (JSON): '+JSON.stringify(context(false))+'\n'+L.webNo;
+  const input=conv.map((m,i)=>i===0?{role:'user',content:SPEC.rules[LANG]+'\n\n'+ctx+'\n\n'+L.user+': '+m.content}:m);
+  input[input.length-1]=input.length===1?input[0]:{role:'user',content:ctx+'\n\n'+L.user+': '+qs};
+  const tools=SPEC.tools.map(t=>({name:t.name,description:t.description,inputSchema:t.input_schema,execute:x=>act(t.name,x||{})}));
+  ctl=new AbortController();
+  try{const r=await sample(input,{tools,signal:ctl.signal,cache:false,modelTier:'default',onText:({text})=>{paint(el,text,false);msgs.scrollTop=msgs.scrollHeight}});
+   paint(el,r.text,true);hist=[...conv,{role:'assistant',content:r.text}].slice(-12);
+  }catch(err){
+   if(err&&err.code==='not_granted'){sample=null;$('mode').textContent=API?L.smart:L.quick;paint(el,localAnswer(qs),true)}
+   else if(err&&err.name==='AbortError')el.textContent=L.stopped;
+   else el.textContent=(err&&err.code==='rate_limited')?L.busy:L.fail;
+  }
+  return done(el);
+ }
+ if(API){
+  try{const r=await fetch(API.replace(/\/$/,'')+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lang:LANG,messages:conv,context:context(true)})});
+   if(r.status===429)el.textContent=L.busy;
+   else{if(!r.ok)throw new Error('http '+r.status);const j=await r.json();
+    for(const a of (j.actions||[]))try{act(a.name,a.input||{})}catch(e){}
+    paint(el,j.text||'',true,{sources:j.sources});hist=[...conv,{role:'assistant',content:j.text||''}].slice(-12)}
+  }catch(e){paint(el,localAnswer(qs),true)}
+  return done(el);
+ }
+ paint(el,localAnswer(qs),true);done(el);
+}
+function hello(){msgs.innerHTML='';addMsg('bot',L.hello)}
+$('f').addEventListener('submit',e=>{e.preventDefault();ask($('t').value)});
+$('clear').addEventListener('click',()=>{if(ctl)ctl.abort();hist=[];busy=false;$('send').disabled=false;hello()});
+// location
+function locLabel(){$('locTxt').textContent=loc?L.locOn:L.locOff;$('locBtn').setAttribute('aria-pressed',!!loc)}
+$('locBtn').addEventListener('click',()=>{
+ if(loc){loc=null;return locLabel()}
+ if(!navigator.geolocation){addMsg('bot',L.locFail);return}
+ $('locTxt').textContent=L.locAsk;
+ try{navigator.geolocation.getCurrentPosition(p=>{loc={lat:p.coords.latitude,lng:p.coords.longitude};locLabel();addMsg('bot',L.locOk)},()=>{locLabel();addMsg('bot',L.locFail)},{enableHighAccuracy:false,timeout:12000,maximumAge:300000})}
+ catch(e){locLabel();addMsg('bot',L.locFail)}
+});
+hello();show();renderPlan();locLabel();
+(async()=>{try{sample=await claude.use('sample')}catch(e){sample=null}$('mode').textContent=sample||API?L.smart:L.quick})();
+
+// ----- PWA: install button and offline support -----
+let deferred=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('install').hidden=false});
+$('install').addEventListener('click',async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;$('install').hidden=true});
+addEventListener('appinstalled',()=>{$('install').hidden=true});
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+if(/iphone|ipad|ipod/i.test(navigator.userAgent)&&!standalone&&document.querySelector('link[rel=manifest]'))$('iosHint').hidden=false;
+if('serviceWorker' in navigator&&document.querySelector('link[rel=manifest]')){try{navigator.serviceWorker.register(document.querySelector('meta[name=sw-url]').content).catch(()=>{})}catch(e){}}
+
+}
+</script>
+</body>
+</html>
